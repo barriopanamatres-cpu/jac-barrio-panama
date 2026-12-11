@@ -4342,6 +4342,9 @@ window.abrirComprobanteEnNuevaPestana = abrirComprobanteEnNuevaPestana;
         const extras = JSON.parse(raw);
         for (const [id, data] of Object.entries(extras)) {
           if (data && (data.radicado_entidad || data.soporte_radicado_entidad)) {
+            const caso = todosLosReclamos.find(r => r.id === id);
+            if (caso && caso.estado === 'Solucionado') continue;
+
             // Intento columnas
             const { error: colErr } = await supabaseClient.from('reclamos').update({
               radicado_entidad: data.radicado_entidad,
