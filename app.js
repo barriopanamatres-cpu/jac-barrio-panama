@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { cargarNoticias(); } catch (e) { console.error("Noticias:", e); }
   try { renderizarMuro("todos"); } catch (e) { console.error("Muro:", e); }
   try { renderizarRadicadosLegales("todos"); } catch (e) { console.error("Radicados Legales:", e); }
+  try { if (typeof renderizarBandejaSolicitudes === "function") renderizarBandejaSolicitudes(); } catch (e) { console.error("Bandeja:", e); }
   try { inicializarMapaPicker(); } catch (e) { console.error("Mapa:", e); }
   try { configurarEventos(); } catch (e) { console.error("Eventos:", e); }
   try { lucide.createIcons(); } catch (e) {}
@@ -200,6 +201,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await cargarReclamos();
     renderizarMuro("todos");
     renderizarRadicadosLegales("todos");
+    if (typeof renderizarBandejaSolicitudes === "function") renderizarBandejaSolicitudes();
   } catch (e) {
     console.error("Reclamos Supabase:", e);
   }
@@ -2874,3 +2876,60 @@ function abrirComprobanteEnNuevaPestana() {
 window.abrirVisorComprobante = abrirVisorComprobante;
 window.cerrarModalVisorComprobante = cerrarModalVisorComprobante;
 window.abrirComprobanteEnNuevaPestana = abrirComprobanteEnNuevaPestana;
+
+
+// ==============================================================
+// BANDEJA DE SOLICITUDES CIUDADANAS (ESTADO DE APROBACIÓN)
+// ==============================================================
+window.renderizarBandejaSolicitudes = function() {
+  const tbody = document.getElementById("tablaBandejaSolicitudes");
+  if (!tbody) return;
+
+  if (!Array.isArray(reclamos) || reclamos.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="py-8 text-center text-slate-400 text-xs">No hay solicitudes registradas aún.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = reclamos.map(c => {
+    const estado = c.estado || "En espera";
+    let badgeHtml = "";
+    let observacion = "";
+
+    if (estado === "Rechazado") {
+      badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">❌ Rechazado</span>`;
+      observacion = `<span class="text-red-700 font-medium text-xs">${c.motivo_rechazo || "No cumple con los requisitos de radicación."}</span>`;
+    } else if (estado === "En espera" || estado === "Pendiente" || estado === "Ignorado") {
+      badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">⏳ En revisión</span>`;
+      observacion = `<span class="text-slate-500 text-xs">Pendiente de visto bueno del administrador</span>`;
+    } else {
+      badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✅ Aprobado</span>`;
+      observacion = `<span class="text-emerald-700 text-xs font-medium">${estado === "Solucionado" ? "Caso solucionado" : "Publicado en el portal ciudadano"}</span>`;
+    }
+
+    return `
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="py-3.5 px-4 align-top">
+          <div class="font-bold text-slate-900 text-xs">${c.id || ""}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${c.fecha || ""}</div>
+        </td>
+        <td class="py-3.5 px-4 align-top font-semibold text-slate-800 text-xs">
+          ${c.solicitante || "Habitante Panamá"}
+        </td>
+        <td class="py-3.5 px-4 align-top">
+          <div class="font-bold text-slate-900 text-xs">${c.titulo || ""}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${c.categoria || ""}</div>
+        </td>
+        <td class="py-3.5 px-4 align-top whitespace-nowrap">
+          ${badgeHtml}
+        </td>
+        <td class="py-3.5 px-4 align-top">
+          ${observacion}
+        </td>
+      </tr>
+    `;
+  }).join("");
+};

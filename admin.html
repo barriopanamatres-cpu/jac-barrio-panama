@@ -3222,14 +3222,19 @@ Se adjunta al presente correo el Oficio de Petición Oficial en PDF y evidencia 
 
     window.accionRechazar = async function(id) {
       const motivo = prompt("Motivo por el cual este reporte NO procede:\n(Ej: Fuera del perímetro del barrio, foto ilegible, reclamo duplicado):", "No corresponde al sector del Barrio Panamá");
-      if (!motivo) return;
+      if (!motivo || !motivo.trim()) return;
 
       try {
-        await supabaseClient.from('reclamos').update({ estado: 'Rechazado' }).eq('id', id);
-        alert(`Reporte ${id} marcado como 'No Procede'.`);
+        const { error } = await supabaseClient
+          .from('reclamos')
+          .update({ estado: 'Rechazado', motivo_rechazo: motivo.trim() })
+          .eq('id', id);
+
+        if (error) throw error;
+        alert(`Reporte ${id} marcado como 'Rechazado' con el motivo indicado.`);
         cargarTodoElPanel();
       } catch (e) {
-        alert("Error al rechazar en Supabase.");
+        alert("Error al rechazar en Supabase: " + (e.message || e));
       }
     };
 
