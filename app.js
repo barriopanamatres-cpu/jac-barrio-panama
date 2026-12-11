@@ -25,19 +25,22 @@ const PANAMA_BOUNDS = [
 
 const PANAMA_CENTRO = [10.44980, -73.23250];
 const PANAMA_CENTRO_II = [10.44980, -73.23330]; // Entre Carrera 5ª A 2 y Carrera 5ª A
-const PANAMA_CENTRO_III = [10.45030, -73.23120]; // Entre Carrera 5ª A y Carrera 5ª Bis
+const PANAMA_CENTRO_III = [10.44960, -73.23050]; // Sector Panamá III (Calle 45A / Carrera 5ª Bis, fuera de Los Milagros)
 
-// PERÍMETRO CONTINUO Y EXACTO (Cubre de extremo a extremo Calle 44, Carrera 5ª Bis, Calle 45B y Cra 5ª A 2)
+// PERÍMETRO CONTINUO Y EXACTO (Rodea el barrio Los Milagros excluyéndolo y conserva la Carrera 5ª Bis dentro de Panamá)
 const POLIGONO_BARRIO_PANAMA = [
   [10.44925, -73.23455], // 1. Calle 44 esquina occidental (Cra 5A 2)
   [10.45030, -73.23390], // 2. Calle 44 con Cra 5A 1
-  [10.45130, -73.23270], // 3. Calle 44 con Cra 5A
-  [10.45255, -73.23110], // 4. Calle 44 con Cra 5 Bis (esquina nororiental Sejes)
-  [10.45070, -73.23000], // 5. Bajando por Cra 5 Bis pasando Calle 45
-  [10.44960, -73.22940], // 6. Cra 5 Bis frente a Karines
-  [10.44850, -73.23120], // 7. Cra 5 Bis esquina con Calle 45B
-  [10.44750, -73.23350], // 8. Borde sur Calle 45B
-  [10.44810, -73.23490]  // 9. Esquina suroccidental
+  [10.45135, -73.23282], // 3. Calle 44 con Cra 5A (esquina noroccidental borde Los Milagros)
+  [10.44974, -73.23178], // 4. Cra 5A esquina Calle 45A (borde suroccidental Los Milagros)
+  [10.45047, -73.23053], // 5. Calle 45A esquina Cra 5 Bis (borde suroriental Los Milagros)
+  [10.45216, -73.23161], // 6. Borde occidental Cra 5 Bis frente a SENA Panamá (esquina nororiental Los Milagros)
+  [10.45255, -73.23110], // 7. Calle 44 con Cra 5 Bis (lado oriental Cra 5 Bis, esquina nororiental Sejes)
+  [10.45070, -73.23000], // 8. Bajando por Cra 5 Bis pasando Calle 45
+  [10.44960, -73.22940], // 9. Cra 5 Bis frente a Karines
+  [10.44850, -73.23120], // 10. Cra 5 Bis esquina con Calle 45B
+  [10.44750, -73.23350], // 11. Borde sur Calle 45B
+  [10.44810, -73.23490]  // 12. Esquina suroccidental
 ];
 
 // Validación matemática: Raycasting Point-in-Polygon riguroso y sin cortes cóncavos
