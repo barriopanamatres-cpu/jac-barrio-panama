@@ -3237,11 +3237,27 @@ Se adjunta al presente correo el Oficio de Petición Oficial en PDF y evidencia 
       if (!confirm(`¿Confirmas que este problema ya fue solucionado y reparado por la entidad?`)) return;
 
       try {
-        await supabaseClient.from('reclamos').update({ estado: 'Solucionado' }).eq('id', id);
+        const { data, error } = await supabaseClient
+          .from('reclamos')
+          .update({ estado: 'Solucionado' })
+          .eq('id', id)
+          .select();
+
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error("No se actualizó ningún registro en Supabase (verifica permisos RLS o el ID del caso).");
+        }
+
+        const idx = todosLosReclamos.findIndex(r => String(r.id) === String(id));
+        if (idx !== -1) {
+          todosLosReclamos[idx].estado = 'Solucionado';
+        }
+
         alert(`🎉 Caso ${id} marcado como solucionado.`);
-        cargarTodoElPanel();
+        await cargarTodoElPanel();
       } catch (e) {
-        alert("Error al actualizar en Supabase.");
+        console.error("Error al marcar como solucionado:", e);
+        alert("Error al actualizar en Supabase: " + (e.message || e));
       }
     };
 
